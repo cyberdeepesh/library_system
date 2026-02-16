@@ -1,0 +1,102 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+    <div class="relative overflow-hidden group rounded-[3rem] bg-white/40 backdrop-blur-3xl border border-white p-10 md:p-16 shadow-[0_40px_100px_rgba(0,0,0,0.03)]">
+        <div class="absolute -top-24 -left-24 w-64 h-64 bg-indigo-200/40 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-cyan-200/40 rounded-full blur-3xl"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto text-center">
+            <span class="inline-block px-4 py-1.5 mb-6 text-[10px] font-black tracking-[0.3em] text-indigo-600 bg-white/80 rounded-full uppercase shadow-sm border border-white">
+                Global Archive
+            </span>
+            <h1 class="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter mb-6">
+                Discover your <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-500">Next Great Story</span>
+            </h1>
+
+            <form method="GET" action="{% url 'book_catalog' %}" class="relative group/form">
+                <div class="absolute inset-y-0 left-6 flex items-center pointer-events-none transition-colors group-focus-within/form:text-indigo-500">
+                    <svg class="h-6 w-6 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" name="q" value="{{ query }}" placeholder="Search by title, author, or ISBN..." 
+                       class="block w-full pl-16 pr-40 py-6 bg-white border border-slate-100 rounded-[2rem] text-slate-900 focus:outline-none focus:ring-8 focus:ring-indigo-500/5 focus:border-indigo-300 transition-all text-lg shadow-2xl shadow-slate-200/50 placeholder-slate-300">
+                <button type="submit" class="absolute right-3 top-3 bottom-3 px-8 bg-slate-900 hover:bg-indigo-600 text-white font-black text-xs tracking-widest rounded-[1.4rem] shadow-xl transition-all active:scale-95 uppercase">
+                    Execute Search
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if query %}
+    <div class="flex items-center gap-4 px-4 animate-in fade-in slide-in-from-left-4 duration-500">
+        <div class="h-px flex-grow bg-slate-200/50"></div>
+        <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest">
+            Found for "<span class="text-indigo-600">{{ query }}</span>"
+        </p>
+        <div class="h-px flex-grow bg-slate-200/50"></div>
+    </div>
+    {% endif %}
+
+    {% if books %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        {% for book in books %}
+        <div class="group relative flex flex-col h-full bg-white/40 backdrop-blur-md border border-white rounded-[2rem] p-4 transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_40px_80px_rgba(0,0,0,0.06)] hover:bg-white/80">
+            
+            <div class="relative aspect-[3/4] rounded-2xl overflow-hidden mb-6 shadow-lg border border-white">
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                {% else %}
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-50 to-indigo-50 flex items-center justify-center">
+                    <svg class="w-16 h-16 text-indigo-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                {% endif %}
+
+                {% if book.category %}
+                <div class="absolute top-3 right-3">
+                    <span class="px-3 py-1 bg-white/90 backdrop-blur-md text-indigo-600 text-[9px] font-black uppercase tracking-tighter rounded-lg shadow-sm border border-white/50">
+                        {{ book.category.name }}
+                    </span>
+                </div>
+                {% endif %}
+
+                <div class="absolute inset-0 bg-indigo-600/0 group-hover:bg-indigo-600/10 transition-colors pointer-events-none"></div>
+            </div>
+
+            <div class="flex-grow px-2">
+                <h3 class="text-lg font-black text-slate-900 leading-tight mb-2 group-hover:text-indigo-600 transition-colors line-clamp-2">
+                    {{ book.title }}
+                </h3>
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="w-4 h-[1px] bg-slate-200"></span>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest truncate">
+                        {% for author in book.authors.all %}
+                            {{ author.first_name }} {{ author.last_name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}Unknown Author{% endfor %}
+                    </p>
+                </div>
+            </div>
+
+            <a href="{% url 'book_detail' book.id %}" class="relative w-full overflow-hidden bg-slate-50 group/btn border border-slate-100 text-slate-900 py-4 rounded-2xl font-black text-[10px] tracking-[0.2em] transition-all hover:bg-slate-900 hover:text-white text-center">
+                <span class="relative z-10 uppercase">Analyze Details</span>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="bg-white/40 backdrop-blur-2xl rounded-[3rem] border border-white py-32 text-center shadow-xl shadow-slate-100">
+        <div class="w-32 h-32 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-8 border border-white shadow-inner">
+            <svg class="w-12 h-12 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        </div>
+        <h3 class="text-3xl font-black text-slate-900 tracking-tighter">No volumes discovered</h3>
+        <p class="text-slate-400 mt-3 font-medium italic">Our index found no matches for your current parameters.</p>
+        {% if query %}
+        <a href="{% url 'book_catalog' %}" class="mt-10 inline-block px-10 py-4 bg-slate-900 text-white font-black text-xs tracking-[0.2em] rounded-2xl shadow-2xl hover:bg-indigo-600 transition-all uppercase">
+            Reset All Filters
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

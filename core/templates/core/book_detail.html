@@ -1,0 +1,120 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    
+    <a href="{% url 'book_catalog' %}" class="group inline-flex items-center text-[10px] font-black tracking-[0.2em] text-slate-400 hover:text-indigo-600 mb-8 uppercase transition-all">
+        <svg class="mr-2 w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Return to Archives
+    </a>
+
+    <div class="relative bg-white/40 backdrop-blur-3xl rounded-[3rem] border border-white shadow-[0_50px_100px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col lg:flex-row">
+        
+        <div class="lg:w-[40%] bg-gradient-to-br from-slate-50/50 to-indigo-50/30 p-12 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-white/60">
+            <div class="relative group">
+                <div class="absolute -inset-4 bg-indigo-500/20 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" 
+                         class="relative w-full max-w-sm rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,0.1)] object-cover transform transition-transform duration-700 group-hover:scale-[1.02]">
+                {% else %}
+                    <div class="relative w-72 aspect-[2/3] bg-white rounded-2xl shadow-2xl border border-white flex flex-col items-center justify-center p-8 text-center group">
+                        <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
+                            <svg class="w-10 h-10 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        </div>
+                        <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Metadata Asset missing</span>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mt-12 flex flex-wrap justify-center gap-3">
+                <span class="px-4 py-2 bg-white/80 rounded-xl text-[10px] font-black text-slate-500 border border-white shadow-sm uppercase tracking-widest">Year: {{ book.publication_year|default:"N/A" }}</span>
+                <span class="px-4 py-2 bg-white/80 rounded-xl text-[10px] font-black text-slate-500 border border-white shadow-sm uppercase tracking-widest">Ref: {{ book.id }}</span>
+            </div>
+        </div>
+
+        <div class="lg:w-[60%] p-8 md:p-16 flex flex-col">
+            
+            <header class="mb-10">
+                <div class="flex items-center gap-4 mb-4">
+                    {% if book.category %}
+                        <span class="bg-indigo-600 text-white text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-[0.2em] shadow-lg shadow-indigo-100">
+                            {{ book.category.name }}
+                        </span>
+                    {% endif %}
+                    <span class="text-xs font-bold text-slate-400 font-mono tracking-tighter italic">Index Codename: {{ book.isbn }}</span>
+                </div>
+
+                <h1 class="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter leading-none mb-6">
+                    {{ book.title }}
+                </h1>
+                
+                <p class="text-xl font-medium text-slate-500 italic">
+                    Authored by 
+                    <span class="text-indigo-600 font-black not-italic border-b-2 border-indigo-100">
+                    {% for author in book.authors.all %}
+                        {{ author.first_name }} {{ author.last_name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}Unknown Contributor{% endfor %}
+                    </span>
+                </p>
+            </header>
+
+            <div class="mb-12">
+                <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Executive Abstract</h3>
+                <div class="prose prose-slate max-w-none">
+                    <p class="text-lg text-slate-600 leading-relaxed font-medium">
+                        {{ book.description|default:"No digitized summary available for this entry."|linebreaksbr }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="relative bg-slate-900/5 rounded-[2rem] p-8 border border-white/60 mb-10 overflow-hidden">
+                <div class="absolute top-0 right-0 p-8 opacity-10">
+                    <svg class="w-24 h-24 text-slate-900" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2V9h-2V7h4v10z"/></svg>
+                </div>
+                
+                <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    Unit Availability Matrix
+                </h3>
+                
+                {% if copies %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for copy in copies %}
+                        <div class="bg-white/80 border border-white p-4 rounded-2xl shadow-sm flex justify-between items-center group/copy hover:shadow-md transition-all">
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Unit {{ copy.copy_number }}</p>
+                                <p class="text-xs font-bold text-slate-700">{% if copy.location_rack %}Rack {{ copy.location_rack }}{% else %}Vault 01{% endif %}</p>
+                            </div>
+                            
+                            {% if copy.status == 'AVAILABLE' %}
+                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black rounded-lg border border-emerald-100">READY</span>
+                            {% elif copy.status == 'ON_LOAN' %}
+                                <span class="px-3 py-1 bg-amber-50 text-amber-600 text-[10px] font-black rounded-lg border border-amber-100">LOANED</span>
+                            {% else %}
+                                <span class="px-3 py-1 bg-slate-100 text-slate-500 text-[10px] font-black rounded-lg">{{ copy.status }}</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-slate-400 font-bold text-xs uppercase tracking-widest italic text-center py-4">Zero physical units cataloged.</p>
+                {% endif %}
+            </div>
+
+            <div class="mt-auto">
+                <form method="POST" action="{% url 'reserve_book' book.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="group relative w-full sm:w-auto overflow-hidden bg-slate-900 text-white px-12 py-5 rounded-2xl font-black text-xs tracking-[0.3em] uppercase transition-all hover:bg-indigo-600 hover:shadow-[0_20px_40px_rgba(79,70,229,0.3)] active:scale-95">
+                        <span class="relative z-10 flex items-center justify-center gap-3">
+                            Initiate Reservation
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

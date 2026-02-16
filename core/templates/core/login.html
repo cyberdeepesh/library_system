@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[60vh]">
+    
+    <div class="relative w-full max-w-md">
+        <div class="absolute -inset-4 bg-indigo-100/50 blur-2xl rounded-full opacity-50"></div>
+        
+        <div class="relative bg-white/60 backdrop-blur-2xl p-10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] border border-white/80">
+            
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-black text-slate-900 tracking-tight">Login</h2>
+                <div class="w-12 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto mt-3 rounded-full"></div>
+            </div>
+            
+            <form method="POST" action="{% url 'login' %}" class="space-y-6">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl text-rose-600 text-sm font-bold text-center">
+                        Invalid Credentials. Try again.
+                    </div>
+                {% endif %}
+
+                <div class="group">
+                    <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">Username</label>
+                    <input type="text" name="username" placeholder="Enter username" required 
+                           class="w-full px-5 py-4 bg-white/50 border border-slate-100 rounded-2xl text-slate-800 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 focus:bg-white transition-all shadow-inner">
+                </div>
+
+                <div class="group">
+                    <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required 
+                           class="w-full px-5 py-4 bg-white/50 border border-slate-100 rounded-2xl text-slate-800 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 focus:bg-white transition-all shadow-inner">
+                </div>
+
+                <button type="submit" 
+                        class="w-full py-4 bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-black rounded-2xl shadow-[0_10px_25px_rgba(79,70,229,0.3)] hover:shadow-[0_15px_35px_rgba(79,70,229,0.4)] hover:-translate-y-1 transition-all active:scale-95">
+                    START BROWSING
+                </button>
+            </form>
+
+            <div class="mt-10 text-center">
+                <p class="text-slate-500 font-medium">
+                    Need an account? 
+                    <a href="{% url 'signup' %}" class="text-indigo-600 font-black hover:underline underline-offset-4 decoration-2">Sign Up</a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

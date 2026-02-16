@@ -1,0 +1,93 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">My Borrowing History 📖</h1>
+            <p class="mt-2 text-gray-500">A record of all the books you have previously borrowed and returned.</p>
+        </div>
+        <a href="{% url 'student_dashboard' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            {% if history %}
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-widest border-b border-gray-200">
+                            <th class="px-6 py-4 font-semibold">Book Detail</th>
+                            <th class="px-6 py-4 font-semibold">Borrowed On</th>
+                            <th class="px-6 py-4 font-semibold">Returned On</th>
+                            <th class="px-6 py-4 font-semibold">Status/Fine</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for record in history %}
+                        <tr class="hover:bg-gray-50 transition-colors duration-150">
+                            <td class="px-6 py-5">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-14 bg-gray-100 rounded flex-shrink-0 flex items-center justify-center border border-gray-200">
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-gray-900">
+                                            <a href="{% url 'book_detail' record.book_copy.book.id %}" class="hover:text-blue-600 hover:underline">
+                                                {{ record.book_copy.book.title }}
+                                            </a>
+                                        </p>
+                                        <p class="text-xs text-gray-500 mt-1">Author: {{ record.book_copy.book.authors.first.last_name|default:"Unknown" }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <td class="px-6 py-5 text-sm text-gray-600">
+                                {{ record.issue_date|date:"M d, Y" }}
+                            </td>
+                            
+                            <td class="px-6 py-5">
+                                <div class="text-sm font-medium text-gray-900">{{ record.return_date|date:"M d, Y" }}</div>
+                                {% if record.return_date > record.due_date %}
+                                    <span class="text-xs text-red-500 font-medium">Returned Late</span>
+                                {% else %}
+                                    <span class="text-xs text-green-500 font-medium">On Time</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="px-6 py-5">
+                                {% if hasattr record 'fine' %}
+                                    <div class="flex flex-col items-start">
+                                        <span class="text-sm font-bold text-red-600">${{ record.fine.amount|floatformat:2 }} Fine</span>
+                                        {% if record.fine.is_paid %}
+                                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Paid</span>
+                                        {% else %}
+                                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">Unpaid</span>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                        No Fine
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="py-16 px-6 text-center">
+                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100">
+                        <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-900">No reading history yet</h4>
+                    <p class="text-gray-500 mt-2 max-w-sm mx-auto">Once you borrow and return books, they will appear here so you can keep track of what you've read.</p>
+                    <a href="{% url 'book_catalog' %}" class="mt-6 inline-block text-blue-600 font-semibold hover:underline">Explore the Catalog</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
